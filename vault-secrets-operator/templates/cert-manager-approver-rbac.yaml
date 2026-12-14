@@ -1,0 +1,54 @@
+{{- /*
+# Copyright IBM Corp. 2022, 2025
+# SPDX-License-Identifier: BUSL-1.1
+*/ -}}
+
+{{- if and .Values.controller.rbac.enabled .Values.certManager.approverRBAC.enabled -}}
+{{- /*
+Grants cert-manager the `approve` verb on the VaultIssuer and VaultClusterIssuer
+signers. cert-manager will not approve CertificateRequests for an external
+issuer group without it, and the requests stay unapproved and unsigned.
+
+The resourceNames are cert-manager's signer-name format, `<plural>.<group>/*`,
+matched against a virtual `signers` resource that exists only in its approval
+webhook. The wildcard covers issuers in every namespace; the scoped forms are
+`<plural>.<group>/<namespace>.<name>` and, for cluster-scoped issuers,
+`<plural>.<group>/<name>`.
+
+See certManager.approverRBAC in values.yaml for the approval-policy trade-off.
+*/ -}}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "vso.chart.fullname" . }}-cert-manager-approver
+  labels:
+    app.kubernetes.io/component: cert-manager-approver
+  {{- include "vso.chart.labels" . | nindent 4 }}
+rules:
+  - apiGroups:
+      - cert-manager.io
+    resources:
+      - signers
+    verbs:
+      - approve
+    resourceNames:
+      - vaultissuers.secrets.hashicorp.com/*
+      - vaultclusterissuers.secrets.hashicorp.com/*
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "vso.chart.fullname" . }}-cert-manager-approver
+  labels:
+    app.kubernetes.io/component: cert-manager-approver
+  {{- include "vso.chart.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: '{{ include "vso.chart.fullname" . }}-cert-manager-approver'
+subjects:
+  - kind: ServiceAccount
+    name: {{ .Values.certManager.approverRBAC.serviceAccountName }}
+    namespace: {{ .Values.certManager.approverRBAC.serviceAccountNamespace }}
+{{- end -}}
