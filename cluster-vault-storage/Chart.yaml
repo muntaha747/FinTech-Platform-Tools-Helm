@@ -1,0 +1,4 @@
+apiVersion: v2
+name: cluster-config
+description: Cluster-wide settings (storage classes and similar)
+version: 0.1.0
