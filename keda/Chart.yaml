@@ -1,4 +1,4 @@
-iVersion: v2
+apiVersion: v2
 appVersion: 2.21.1
 description: Event-based autoscaler for workloads on Kubernetes
 home: https://github.com/kedacore/keda
