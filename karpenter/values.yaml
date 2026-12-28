@@ -131,8 +131,8 @@ controller:
     digest: sha256:b3d0fa588cfe130f92ad21eab538cf88ce77fe72a1747b515b42b1b5de0fbedf
   # -- Additional environment variables for the controller pod.
   env: []
-  # - name: AWS_REGION
-  #   value: eu-west-1
+   - name: AWS_REGION
+     value: us-east-1
   envFrom: []
   securityContext:
     # -- AppArmor profile for the controller container.
